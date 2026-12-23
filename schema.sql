@@ -85,3 +85,23 @@ revoke all on function public.claim_daily_coins() from public;
 grant execute on function public.claim_daily_coins() to authenticated;
 grant select on public.profiles to authenticated;
 grant select on public.coin_transactions to authenticated;
+
+
+-- Withdrawal request history. These records do NOT trigger transfers or deduct wallet coins.
+create table if not exists public.withdrawal_requests (
+ id bigint generated always as identity primary key,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ lagos_life_username text not null check (lagos_life_username ~ '^[A-Za-z0-9_.-]{3,30}$'),
+ package_coins integer not null check (package_coins in (500,1000,2000,5000)),
+ proposed_reward text not null check (proposed_reward in ('500 billion','1.5 trillion','20 trillion','100 trillion')),
+ status text not null default 'pending' check (status in ('pending','approved','rejected')),
+ created_at timestamptz not null default now()
+);
+alter table public.withdrawal_requests enable row level security;
+drop policy if exists "Users can view own withdrawal requests" on public.withdrawal_requests;
+create policy "Users can view own withdrawal requests" on public.withdrawal_requests
+ for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "Users can create own pending withdrawal requests" on public.withdrawal_requests;
+create policy "Users can create own pending withdrawal requests" on public.withdrawal_requests
+ for insert to authenticated with check (auth.uid() = user_id and status = 'pending');
+grant select, insert on public.withdrawal_requests to authenticated;
