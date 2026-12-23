@@ -77,6 +77,7 @@ async function loadDashboard() {
   $("dashboard").classList.remove("hidden");
   await loadTransactions();
   await loadWithdrawalRequests();
+  await loadAdminDashboard();
 }
 async function loadTransactions() {
   const { data, error } = await db.from("coin_transactions").select("amount,reason,created_at").order("created_at", { ascending: false }).limit(12);
@@ -189,5 +190,45 @@ async function loadWithdrawalRequests() {
     const right = document.createElement("span"); right.className = "request-status " + item.status;
     right.textContent = item.status.charAt(0).toUpperCase() + item.status.slice(1);
     row.append(left, right); return row;
+  }));
+}
+
+
+async function loadAdminDashboard() {
+  const panel = $("admin-panel");
+  const { data: allowed, error } = await db.rpc("is_vatar_admin");
+  if (error || !allowed) { panel.classList.add("hidden"); return; }
+  panel.classList.remove("hidden");
+  const { data, error: listError } = await db.from("withdrawal_requests")
+    .select("id,user_id,lagos_life_username,package_coins,proposed_reward,status,created_at")
+    .order("created_at", { ascending: false }).limit(100);
+  if (listError) { $("admin-status").textContent = "Could not load requests: " + listError.message; return; }
+  $("admin-total").textContent = data.length;
+  $("admin-pending").textContent = data.filter(x => x.status === "pending").length;
+  const container = $("admin-requests");
+  if (!data.length) { container.innerHTML = '<p class="wallet-note">No requests have been submitted yet.</p>'; return; }
+  container.replaceChildren(...data.map(item => {
+    const card = document.createElement("div"); card.className = "transaction admin-request";
+    const info = document.createElement("div");
+    info.textContent = item.lagos_life_username + " · " + item.package_coins.toLocaleString() + " coins · " + item.proposed_reward;
+    const meta = document.createElement("small"); meta.textContent = "User ID: " + item.user_id + " · " + new Date(item.created_at).toLocaleString();
+    info.append(meta);
+    const actions = document.createElement("div"); actions.className = "admin-actions";
+    const status = document.createElement("span"); status.className = "request-status " + item.status; status.textContent = item.status.toUpperCase(); actions.append(status);
+    if (item.status === "pending") {
+      for (const choice of ["approved","rejected"]) {
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "outline-button"; btn.textContent = choice === "approved" ? "Approve" : "Reject";
+        btn.addEventListener("click", async () => {
+          btn.disabled = true; $("admin-status").textContent = "Updating request...";
+          const { error: updateError } = await db.rpc("admin_set_withdrawal_status", { p_request_id: item.id, p_status: choice });
+          if (updateError) { $("admin-status").textContent = updateError.message; btn.disabled = false; return; }
+          $("admin-status").textContent = "Request marked " + choice + ".";
+          await loadAdminDashboard();
+          if (currentUser?.id === item.user_id) await loadWithdrawalRequests();
+        });
+        actions.append(btn);
+      }
+    }
+    card.append(info, actions); return card;
   }));
 }
