@@ -100,13 +100,32 @@ db.auth.onAuthStateChange((_event, session) => {
   if (session?.user) setTimeout(loadDashboard, 0);
 });
 loadDashboard();
-// Package preview only: selecting a tier never deducts coins or claims a game transfer.
+// Withdrawal details are a local preview only; no transfer request or coin deduction occurs.
+let chosenPackage = null;
 document.querySelectorAll(".package-button").forEach((button) => {
   button.addEventListener("click", () => {
-    const coins = Number(button.dataset.coins).toLocaleString();
-    const reward = button.dataset.reward;
-    $("selected-package-title").textContent = coins + " website coins selected";
-    $("selected-package-message").textContent = "Proposed amount: " + reward + " Lagos Life currency. This is only a preview; no coins were deducted and no transfer was made because official Vatar transfer authorization is not connected yet.";
+    chosenPackage = { coins: Number(button.dataset.coins), reward: button.dataset.reward };
+    $("selected-package-title").textContent = chosenPackage.coins.toLocaleString() + " website coins selected";
+    $("selected-package-message").textContent = "Proposed amount: " + chosenPackage.reward + " Lagos Life currency. Enter your Lagos Life username below to review this preview.";
+    $("preview-confirm").disabled = false;
+    $("withdrawal-confirmation").classList.add("hidden");
     $("package-selection").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
+});
+$("withdrawal-preview-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!chosenPackage) return;
+  const username = $("lagos-life-username").value.trim();
+  if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
+    $("withdrawal-confirmation").textContent = "Please enter a valid username (3–30 letters, numbers, dots, underscores or hyphens).";
+    $("withdrawal-confirmation").classList.remove("hidden");
+    return;
+  }
+  const confirmation = $("withdrawal-confirmation");
+  confirmation.replaceChildren();
+  const title = document.createElement("b"); title.textContent = "Preview ready — not submitted";
+  const details = document.createElement("p");
+  details.textContent = "Lagos Life username: " + username + ". Package: " + chosenPackage.coins.toLocaleString() + " website coins. Proposed amount: " + chosenPackage.reward + ". No coins were deducted and no transfer or request was sent. Official Vatar transfer authorization is required first.";
+  confirmation.append(title, details);
+  confirmation.classList.remove("hidden");
 });
