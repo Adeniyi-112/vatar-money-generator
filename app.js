@@ -65,6 +65,7 @@ async function loadDashboard() {
   $("ref-progress").style.width = Math.min(profile.referral_count * 10, 100) + "%";
   $("ref-link").value = location.origin + location.pathname + "?ref=" + encodeURIComponent(profile.referral_code);
   await loadTransactions();
+  await loadWithdrawalRequests();
 }
 async function loadTransactions() {
   const { data, error } = await db.from("coin_transactions").select("amount,reason,created_at").order("created_at", { ascending: false }).limit(12);
@@ -100,7 +101,7 @@ db.auth.onAuthStateChange((_event, session) => {
   if (session?.user) setTimeout(loadDashboard, 0);
 });
 loadDashboard();
-// Withdrawal details are a local preview only; no transfer request or coin deduction occurs.
+// Withdrawal requests are recorded for history only; this does not initiate a game transfer.
 let chosenPackage = null;
 document.querySelectorAll(".package-button").forEach((button) => {
   button.addEventListener("click", () => {
@@ -112,20 +113,70 @@ document.querySelectorAll(".package-button").forEach((button) => {
     $("package-selection").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 });
-$("withdrawal-preview-form").addEventListener("submit", (event) => {
+$("withdrawal-preview-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!chosenPackage) return;
+  if (!currentUser || !chosenPackage) {
+    $("withdrawal-confirmation").textContent = "Please log in and choose a package first.";
+    $("withdrawal-confirmation").classList.remove("hidden");
+    return;
+  }
   const username = $("lagos-life-username").value.trim();
   if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
     $("withdrawal-confirmation").textContent = "Please enter a valid username (3–30 letters, numbers, dots, underscores or hyphens).";
     $("withdrawal-confirmation").classList.remove("hidden");
     return;
   }
-  const confirmation = $("withdrawal-confirmation");
-  confirmation.replaceChildren();
-  const title = document.createElement("b"); title.textContent = "Preview ready — not submitted";
-  const details = document.createElement("p");
-  details.textContent = "Lagos Life username: " + username + ". Package: " + chosenPackage.coins.toLocaleString() + " website coins. Proposed amount: " + chosenPackage.reward + ". No coins were deducted and no transfer or request was sent. Official Vatar transfer authorization is required first.";
-  confirmation.append(title, details);
-  confirmation.classList.remove("hidden");
+  const submit = $("preview-confirm");
+  submit.disabled = true;
+  submit.textContent = "Saving request...";
+  try {
+    const { data, error } = await db.from("withdrawal_requests").insert({
+      user_id: currentUser.id,
+      lagos_life_username: username,
+      package_coins: chosenPackage.coins,
+      proposed_reward: chosenPackage.reward
+    }).select("id,status,created_at").single();
+    if (error) throw error;
+    const confirmation = $("withdrawal-confirmation");
+    confirmation.replaceChildren();
+    const title = document.createElement("b"); title.textContent = "Request saved — pending review";
+    const details = document.createElement("p");
+    details.textContent = "Lagos Life username: " + username + ". Package: " + chosenPackage.coins.toLocaleString() + " website coins. Proposed amount: " + chosenPackage.reward + ". Request status: Pending. No coins were deducted and no game transfer was made.";
+    confirmation.append(title, details);
+    confirmation.classList.remove("hidden");
+    await loadWithdrawalRequests();
+  } catch (error) {
+    $("withdrawal-confirmation").textContent = error.message || "Could not save request. Please check the database setup.";
+    $("withdrawal-confirmation").classList.remove("hidden");
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Review request";
+  }
+});
+
+async function loadWithdrawalRequests() {
+  if (!currentUser) return;
+  const container = $("withdrawal-requests");
+  const { data, error } = await db.from("withdrawal_requests")
+    .select("lagos_life_username,package_coins,proposed_reward,status,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false }).limit(20);
+  if (error) {
+    container.textContent = "Withdrawal history is not available yet. Run the updated schema.sql in Supabase.";
+    return;
+  }
+  if (!data.length) {
+    container.innerHTML = '<p class="wallet-note">No withdrawal requests yet.</p>';
+    return;
+  }
+  container.replaceChildren(...data.map((item) => {
+    const row = document.createElement("div"); row.className = "transaction";
+    const left = document.createElement("div");
+    left.textContent = item.package_coins.toLocaleString() + " coins · " + item.lagos_life_username;
+    const date = document.createElement("small"); date.textContent = new Date(item.created_at).toLocaleString();
+    left.append(date);
+    const right = document.createElement("span"); right.className = "request-status " + item.status;
+    right.textContent = item.status.charAt(0).toUpperCase() + item.status.slice(1);
+    row.append(left, right); return row;
+  }));
 });
