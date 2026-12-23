@@ -105,3 +105,54 @@ drop policy if exists "Users can create own pending withdrawal requests" on publ
 create policy "Users can create own pending withdrawal requests" on public.withdrawal_requests
  for insert to authenticated with check (auth.uid() = user_id and status = 'pending');
 grant select, insert on public.withdrawal_requests to authenticated;
+
+
+-- Secure admin access and withdrawal review.
+create table if not exists public.vatar_admins (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ email text not null unique,
+ created_at timestamptz not null default now()
+);
+alter table public.vatar_admins enable row level security;
+
+-- Add the main admin only if this email already has a registered Auth account.
+insert into public.vatar_admins(user_id,email)
+select id, lower(email) from auth.users
+where lower(email)=lower('adeniyiayomide946@gmail.com')
+on conflict (user_id) do update set email=excluded.email;
+
+create or replace function public.is_vatar_admin()
+returns boolean language sql stable security definer
+set search_path=public
+as $$
+ select exists(select 1 from public.vatar_admins where user_id=auth.uid());
+$$;
+revoke all on function public.is_vatar_admin() from public;
+grant execute on function public.is_vatar_admin() to authenticated;
+
+drop policy if exists "Admins can view all withdrawal requests" on public.withdrawal_requests;
+create policy "Admins can view all withdrawal requests" on public.withdrawal_requests
+ for select to authenticated using (public.is_vatar_admin());
+
+create or replace function public.admin_set_withdrawal_status(p_request_id bigint,p_status text)
+returns jsonb language plpgsql security definer set search_path=public
+as $$
+declare updated_id bigint;
+begin
+ if auth.uid() is null or not public.is_vatar_admin() then
+  raise exception 'Not authorised.';
+ end if;
+ if p_status not in ('approved','rejected') then
+  raise exception 'Invalid request status.';
+ end if;
+ update public.withdrawal_requests
+ set status=p_status
+ where id=p_request_id and status='pending'
+ returning id into updated_id;
+ if updated_id is null then
+  raise exception 'Request not found or already reviewed.';
+ end if;
+ return jsonb_build_object('success',true,'request_id',updated_id,'status',p_status);
+end; $$;
+revoke all on function public.admin_set_withdrawal_status(bigint,text) from public;
+grant execute on function public.admin_set_withdrawal_status(bigint,text) to authenticated;
