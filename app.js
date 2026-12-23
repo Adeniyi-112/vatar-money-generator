@@ -100,3 +100,13 @@ db.auth.onAuthStateChange((_event, session) => {
   if (session?.user) setTimeout(loadDashboard, 0);
 });
 loadDashboard();
+// Package preview only: selecting a tier never deducts coins or claims a game transfer.
+document.querySelectorAll(".package-button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const coins = Number(button.dataset.coins).toLocaleString();
+    const reward = button.dataset.reward;
+    $("selected-package-title").textContent = coins + " website coins selected";
+    $("selected-package-message").textContent = "Proposed amount: " + reward + " Lagos Life currency. This is only a preview; no coins were deducted and no transfer was made because official Vatar transfer authorization is not connected yet.";
+    $("package-selection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+});
