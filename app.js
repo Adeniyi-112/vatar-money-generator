@@ -27,8 +27,9 @@ $("auth-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const email = $("email").value.trim();
   const password = $("password").value;
-  $("auth-submit").disabled = true;
-  showStatus("auth-status", mode === "login" ? "Logging in..." : "Creating your account...");
+  const submitButton = $("auth-submit");
+  submitButton.disabled = true;
+  showStatus("auth-status", mode === "login" ? "Checking your login details..." : "Creating your account...");
   try {
     if (mode === "signup") {
       const username = $("username").value.trim();
@@ -42,28 +43,38 @@ $("auth-form").addEventListener("submit", async (event) => {
       showStatus("auth-status", "Account created. Check your email if confirmation is enabled, then log in.", "success");
       setMode("login");
     } else {
-      const { error } = await db.auth.signInWithPassword({ email, password });
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      if (!data.user) throw new Error("Login was not completed. Please try again.");
+      showStatus("auth-status", "Login successful. Opening your dashboard...");
       await loadDashboard();
+      if ($("dashboard").classList.contains("hidden")) {
+        showStatus("auth-status", "You are signed in, but your player profile could not be loaded. Refresh once; if it continues, contact support.", "error");
+      }
     }
   } catch (error) {
-    showStatus("auth-status", error.message || "Something went wrong.", "error");
-  } finally { $("auth-submit").disabled = false; }
+    showStatus("auth-status", error.message || "Login failed. Please check your details and try again.", "error");
+  } finally { submitButton.disabled = false; }
 });
 
 async function loadDashboard() {
-  const { data: { user }, error: authError } = await db.auth.getUser();
-  if (authError || !user) return;
+  const { data, error: authError } = await db.auth.getUser();
+  const user = data?.user;
+  if (authError) throw authError;
+  if (!user) throw new Error("Please enter your email and password, then tap Log in.");
   currentUser = user;
-  const { data: profile, error } = await db.from("profiles").select("username,coin_balance,referral_code,referral_count").eq("id", user.id).single();
-  if (error) { showStatus("auth-status", "Your account is signed in, but the database setup is not complete. Run schema.sql in Supabase SQL Editor.", "error"); return; }
+  const { data: profile, error } = await db.from("profiles")
+    .select("username,coin_balance,referral_code,referral_count")
+    .eq("id", user.id).maybeSingle();
+  if (error) throw new Error("Could not load your player profile: " + error.message);
+  if (!profile) throw new Error("Your account has no player profile yet. Please contact support.");
+  $("player-name").textContent = profile.username || user.email.split("@")[0];
+  $("balance").textContent = Number(profile.coin_balance || 0).toLocaleString();
+  $("ref-count").textContent = Number(profile.referral_count || 0);
+  $("ref-progress").style.width = Math.min(Number(profile.referral_count || 0) * 10, 100) + "%";
+  $("ref-link").value = location.origin + location.pathname + "?ref=" + encodeURIComponent(profile.referral_code || "");
   $("auth-panel").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
-  $("player-name").textContent = profile.username || user.email.split("@")[0];
-  $("balance").textContent = Number(profile.coin_balance).toLocaleString();
-  $("ref-count").textContent = profile.referral_count;
-  $("ref-progress").style.width = Math.min(profile.referral_count * 10, 100) + "%";
-  $("ref-link").value = location.origin + location.pathname + "?ref=" + encodeURIComponent(profile.referral_code);
   await loadTransactions();
   await loadWithdrawalRequests();
 }
