@@ -28,12 +28,13 @@
 </section>
 <section class="section-heading packages-heading"><div><div class="eyebrow">REWARD TIERS</div><h2>Coin packages</h2></div><span class="small-note">Preview only</span></section>
 <section class="packages" id="packages">
-<article class="package"><span class="tier">STARTER</span><strong class="coin-amount">500 <small>coins</small></strong><span class="reward-amount">500 <small>billion</small></span></article>
-<article class="package"><span class="tier">SILVER</span><strong class="coin-amount">1,000 <small>coins</small></strong><span class="reward-amount">1.5 <small>trillion</small></span></article>
-<article class="package featured"><span class="tier">GOLD</span><strong class="coin-amount">2,000 <small>coins</small></strong><span class="reward-amount">20 <small>trillion</small></span></article>
-<article class="package"><span class="tier">PREMIUM</span><strong class="coin-amount">5,000 <small>coins</small></strong><span class="reward-amount">100 <small>trillion</small></span></article>
+<article class="package"><span class="tier">STARTER</span><strong class="coin-amount">500 <small>coins</small></strong><span class="reward-amount">500 <small>billion*</small></span><button class="package-button" data-coins="500" data-reward="500 billion">Select package</button></article>
+<article class="package"><span class="tier">SILVER</span><strong class="coin-amount">1,000 <small>coins</small></strong><span class="reward-amount">1.5 <small>trillion*</small></span><button class="package-button" data-coins="1000" data-reward="1.5 trillion">Select package</button></article>
+<article class="package featured"><span class="tier">GOLD</span><strong class="coin-amount">2,000 <small>coins</small></strong><span class="reward-amount">20 <small>trillion*</small></span><button class="package-button" data-coins="2000" data-reward="20 trillion">Select package</button></article>
+<article class="package"><span class="tier">PREMIUM</span><strong class="coin-amount">5,000 <small>coins</small></strong><span class="reward-amount">100 <small>trillion*</small></span><button class="package-button" data-coins="5000" data-reward="100 trillion">Select package</button></article>
 </section>
-<section class="notice"><span class="notice-icon">i</span><p><b>Important:</b> Website coins are separate from Lagos Life currency. These package amounts are proposals only; no game currency is transferred. Real Vatar transfers require documented, authorized API support.</p></section>
+<section class="package-selection panel" id="package-selection" aria-live="polite"><div class="eyebrow">PACKAGE SELECTION</div><h3 id="selected-package-title">Choose a package above</h3><p id="selected-package-message">Your selection will appear here. No coins will be deducted and no game currency will be sent while official Vatar transfer access is unavailable.</p></section>
+<section class="notice"><span class="notice-icon">i</span><p><b>Important:</b> Website coins are separate from Lagos Life currency. These package amounts are proposals only; no game currency is transferred. Selecting a package does not spend coins. Real Vatar transfers require documented, authorized API support.</p></section>
 </main>
 <footer><span>VATAR MONEY GENERATOR</span><span>Independent rewards website</span></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
