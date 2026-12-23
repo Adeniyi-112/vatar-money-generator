@@ -4,3 +4,5 @@
 .withdrawal-form{margin-top:16px}.withdrawal-form .field{margin-bottom:12px}.confirmation{margin-top:14px;padding:13px;border:1px solid rgba(143,224,178,.25);border-radius:9px;background:rgba(143,224,178,.05);color:#b9e9ce;font-size:12px;line-height:1.6}.confirmation b{color:#e7f8ee}
 
 .request-status{font-size:10px;font-weight:800;letter-spacing:.5px;color:#f5d98e}.request-status.pending{color:#f5d98e}.request-status.approved{color:#8fe0b2}.request-status.rejected{color:#ff9a9a}
+
+.admin-request{align-items:center;flex-wrap:wrap}.admin-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.admin-actions .outline-button{padding:8px 10px;font-size:10px}
