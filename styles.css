@@ -2,3 +2,5 @@
 .package-button{width:100%;margin-top:15px;padding:11px 8px;border:1px solid rgba(232,185,79,.45);border-radius:8px;background:rgba(232,185,79,.08);color:var(--gold2);font-size:11px;font-weight:800;cursor:pointer}.package-button:active{transform:translateY(1px)}.package-selection{padding:20px;margin:16px 0}.package-selection h3{margin:9px 0 6px;font-size:18px}.package-selection p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
 
 .withdrawal-form{margin-top:16px}.withdrawal-form .field{margin-bottom:12px}.confirmation{margin-top:14px;padding:13px;border:1px solid rgba(143,224,178,.25);border-radius:9px;background:rgba(143,224,178,.05);color:#b9e9ce;font-size:12px;line-height:1.6}.confirmation b{color:#e7f8ee}
+
+.request-status{font-size:10px;font-weight:800;letter-spacing:.5px;color:#f5d98e}.request-status.pending{color:#f5d98e}.request-status.approved{color:#8fe0b2}.request-status.rejected{color:#ff9a9a}
