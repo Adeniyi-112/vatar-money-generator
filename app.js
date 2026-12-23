@@ -36,7 +36,7 @@ $("auth-form").addEventListener("submit", async (event) => {
       const referralCode = new URLSearchParams(location.search).get("ref");
       const { error } = await db.auth.signUp({
         email, password,
-        options: { data: { username, referral_code: referralCode || null } }
+        options: { emailRedirectTo: "https://vatar-money-generator.vercel.app/", data: { username, referral_code: referralCode || null } }
       });
       if (error) throw error;
       showStatus("auth-status", "Account created. Check your email if confirmation is enabled, then log in.", "success");
