@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="Vatar Money Generator rewards dashboard concept">
+  <title>Vatar Money Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Vatar Money Generator home">
+      <span class="brand-mark">V</span>
+      <span>VATAR <b>MONEY</b></span>
+    </a>
+    <span class="demo-pill">DEMO PREVIEW</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> REWARDS DASHBOARD CONCEPT</div>
+      <h1>Your coins.<br><span>Your next milestone.</span></h1>
+      <p class="hero-copy">Choose a reward tier and preview how the rewards dashboard would work.</p>
+    </section>
+
+    <section class="wallet panel" aria-label="Demo wallet">
+      <div>
+        <div class="muted-label">SAMPLE COIN BALANCE</div>
+        <div class="balance"><span id="balance">2,500</span> <small>coins</small></div>
+        <div class="wallet-note">Illustrative balance only — not connected to a real account.</div>
+      </div>
+      <div class="coin-art" aria-hidden="true">₵</div>
+    </section>
+
+    <section class="section-heading">
+      <div>
+        <div class="eyebrow">REWARD TIERS</div>
+        <h2>Choose your package</h2>
+      </div>
+      <span class="small-note">Demo values</span>
+    </section>
+
+    <section class="packages" id="packages" aria-label="Reward packages">
+      <button class="package" data-coins="500" data-reward="500 billion">
+        <span class="package-top"><span class="tier">STARTER</span><span class="coin-icon">◈</span></span>
+        <strong class="coin-amount">500 <small>coins</small></strong>
+        <span class="arrow-line"></span>
+        <span class="reward-label">Proposed game reward</span>
+        <strong class="reward-amount">500 <small>billion</small></strong>
+        <span class="select-label">Select package <span>↗</span></span>
+      </button>
+
+      <button class="package" data-coins="1000" data-reward="1.5 trillion">
+        <span class="package-top"><span class="tier">SILVER</span><span class="coin-icon">◈</span></span>
+        <strong class="coin-amount">1,000 <small>coins</small></strong>
+        <span class="arrow-line"></span>
+        <span class="reward-label">Proposed game reward</span>
+        <strong class="reward-amount">1.5 <small>trillion</small></strong>
+        <span class="select-label">Select package <span>↗</span></span>
+      </button>
+
+      <button class="package featured" data-coins="2000" data-reward="20 trillion">
+        <span class="popular">FEATURED</span>
+        <span class="package-top"><span class="tier">GOLD</span><span class="coin-icon">◈</span></span>
+        <strong class="coin-amount">2,000 <small>coins</small></strong>
+        <span class="arrow-line"></span>
+        <span class="reward-label">Proposed game reward</span>
+        <strong class="reward-amount">20 <small>trillion</small></strong>
+        <span class="select-label">Select package <span>↗</span></span>
+      </button>
+
+      <button class="package" data-coins="5000" data-reward="100 trillion">
+        <span class="package-top"><span class="tier">PREMIUM</span><span class="coin-icon">◈</span></span>
+        <strong class="coin-amount">5,000 <small>coins</small></strong>
+        <span class="arrow-line"></span>
+        <span class="reward-label">Proposed game reward</span>
+        <strong class="reward-amount">100 <small>trillion</small></strong>
+        <span class="select-label">Select package <span>↗</span></span>
+      </button>
+    </section>
+
+    <section class="preview panel" aria-live="polite">
+      <div class="preview-copy">
+        <div class="eyebrow">PACKAGE PREVIEW</div>
+        <h2 id="preview-title">Choose a package above</h2>
+        <p id="preview-description">Your selection will appear here. This preview does not spend coins or send game money.</p>
+      </div>
+      <button class="primary-button" id="preview-button" disabled>Preview selection</button>
+    </section>
+
+    <section class="notice">
+      <span class="notice-icon">i</span>
+      <p><b>Important:</b> This is a visual demo only. It does not connect to Lagos Life, deduct coins, or transfer game currency. Any real integration requires Vatar's explicit approval and documented API permissions.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>VATAR MONEY GENERATOR</span>
+    <span>Unofficial concept · Demo only</span>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
