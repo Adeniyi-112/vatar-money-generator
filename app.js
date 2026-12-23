@@ -190,4 +190,4 @@ async function loadWithdrawalRequests() {
     right.textContent = item.status.charAt(0).toUpperCase() + item.status.slice(1);
     row.append(left, right); return row;
   }));
-});
+}
