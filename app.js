@@ -232,3 +232,34 @@ async function loadAdminDashboard() {
     card.append(info, actions); return card;
   }));
 }
+
+
+// Vatar Games SDK verification: works only when launched inside an authorized Vatar Games frame.
+// This verifies the signed player session, not an arbitrary typed Lagos Life username.
+$("verify-vatar-player").addEventListener("click", async () => {
+  const button = $("verify-vatar-player");
+  button.disabled = true;
+  showStatus("vatar-verification-status", "Checking for a Vatar Games session...");
+  try {
+    if (!window.Vatar || typeof window.Vatar.init !== "function" || typeof window.Vatar.session !== "function") {
+      throw new Error("Vatar session not detected. Open this website from its approved Vatar Games app environment.");
+    }
+    await window.Vatar.init();
+    const session = await window.Vatar.session();
+    if (!session || typeof session !== "string") throw new Error("Vatar did not provide a valid session. Please reopen the game and try again.");
+    const response = await fetch("/api/vatar/session-verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.verified) throw new Error(result.error || "Vatar player verification failed.");
+    const verifiedName = result.name || "Vatar player";
+    const playerId = result.playerId || "Unavailable";
+    showStatus("vatar-verification-status", "Verified Vatar player: " + verifiedName + " · Player ID: " + playerId + " · Mode: " + (result.mode || "unknown"), "success");
+  } catch (error) {
+    showStatus("vatar-verification-status", error.message || "Could not verify Vatar player.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
